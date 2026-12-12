@@ -88,9 +88,12 @@
      conversation empilees a droite ; les vies au-dessus de la case. */
   .battle-grid.native { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1.5fr); grid-template-areas: 'deck scene' 'deck dialog'; }
   .battle-grid.native .deck-zone { width: min(48vw, calc(100dvh - 40 * var(--u))); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: calc(6 * var(--u)); }
-  .battle-grid.native .player-hud { flex-direction: row; align-items: center; justify-self: start; }
+  .battle-grid.native .player-col { flex-direction: row; align-items: center; justify-self: start; gap: calc(8 * var(--u)); }
+  .battle-grid.native .player-hud { flex-direction: row; align-items: center; }
   .battle-grid.native .draw-pile { display: none; }
-  .dialogue { --row-gap: calc(8 * var(--u)); --cw-max: calc(86 * var(--u)); --row-pad: calc(2 * var(--u)); }
+  /* --row-pad : les boutons du bord haut (hauteurs plancher 30 et 34 px) descendent plus bas qu'au bureau ; de la place
+     au-dessus des cartes pour eux et pour la carte qui se souleve quand elle est prononcee. */
+  .dialogue { --row-gap: calc(8 * var(--u)); --cw-max: calc(86 * var(--u)); --row-pad: calc(2 * var(--u) + 5px); }
   .wcard-face { border-width: max(calc(2 * var(--u)), 1.5px); }
   .dline .tr { font-size: max(calc(12 * var(--u)), 11px); }
   .fly-word { font-size: calc(34 * var(--u)); }
@@ -149,14 +152,17 @@
   .app.home .actions { grid-column: 2; grid-row: 1 / 5; padding: 0; align-self: center; }
   .app.home .footer { grid-column: 1 / -1; grid-row: 5; margin-top: 0; padding-top: calc(4 * var(--u)); }
   .difficulty-list { grid-template-columns: 1fr 1fr; gap: calc(6 * var(--u)); }
-  .difficulty-list .section, .difficulty-list .btn.ghost { grid-column: 1 / -1; }
-  .difficulty-list .btn { padding: calc(6 * var(--u)) calc(10 * var(--u)); }
+  .difficulty-list .section, .difficulty-list .start-row { grid-column: 1 / -1; }
+  /* Boutons etroits : la piece se loge en haut a droite, sur la ligne du nom, et le detail garde toute la largeur. */
+  .difficulty-list .btn.diff { padding: calc(6 * var(--u)) calc(10 * var(--u)); }
+  .difficulty-list .btn.diff::before { top: calc(8 * var(--u)); right: calc(8 * var(--u)); margin-top: 0; width: max(calc(18 * var(--u)), 14px); height: max(calc(18 * var(--u)), 14px); }
+  .start-row { margin-top: 0; }
   .section { margin: calc(10 * var(--u)) 0 calc(2 * var(--u)); }
   /* Reglages : trois colonnes ; deck : seule la liste defile. */
   .app.settings { max-width: none; }
   .settings-body { column-count: 3; column-gap: calc(24 * var(--u)); }
   .settings-body .section:first-child { margin-top: 0; }
-  .settings-body .field, .settings-body .section, .settings-body .actions { break-inside: avoid; }
+  .settings-body .field, .settings-body .section, .settings-body .actions, .settings-body .run-menu { break-inside: avoid; }
   .field { padding: calc(7 * var(--u)) 0; }
   .app.words { height: 100dvh; min-height: 0; overflow: hidden; }
   .app.words .chips { margin: calc(4 * var(--u)) 0; }

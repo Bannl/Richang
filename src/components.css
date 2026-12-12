@@ -215,6 +215,10 @@
 }
 .settings-body { padding: calc(8 * var(--u)) calc(26 * var(--u)) calc(22 * var(--u)); margin-bottom: calc(8 * var(--u)); }
 .settings-body > .section:first-child { margin-top: calc(14 * var(--u)); }
+/* Reglages ouverts pendant un run : le run en cours en tete (reprendre, menu principal, abandonner), comme un menu de pause. */
+.run-menu { display: grid; gap: calc(10 * var(--u)); padding-bottom: calc(6 * var(--u)); }
+.run-menu > .section:first-child { margin: calc(14 * var(--u)) 0 0; }
+.run-status { font-size: max(calc(13 * var(--u)), 11px); font-weight: 700; color: var(--muted); }
 .app.words .list { padding: calc(8 * var(--u)) calc(18 * var(--u)); }
 .app.words .list > .item:last-child { border-bottom: 0; }
 .legal a { color: var(--accent-text); }

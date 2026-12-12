@@ -32,6 +32,8 @@ interface Props {
   coach?: (step: CoachStep) => ReactNode;
   /** Contenu pose dans le coin bas gauche de la scene (tutoriel : bouton pour le passer). */
   corner?: ReactNode;
+  /** Run : ouvre ses options (reglages, menu principal, abandon) ; bouton sous les vies du joueur, ou Echap. */
+  onOptions?: () => void;
 }
 
 type Phase = 'placing' | 'ready' | 'replay' | 'flying' | 'flown';
@@ -87,7 +89,7 @@ const CARD_CAP = cardWidth({ n: 6.42, g: 5.6 });
  * eventail entre tes vies et ta pioche (en Native : la case d'ecriture). On remplit les trous en glissant des cartes ;
  * une fois relue, la replique s'envole dans l'historique.
  */
-export function BattleScreen({ state, update, coach, corner }: Props) {
+export function BattleScreen({ state, update, coach, corner, onOptions }: Props) {
   const t = useT();
   const lang = useLang();
   const run = state.run!;
@@ -161,7 +163,8 @@ export function BattleScreen({ state, update, coach, corner }: Props) {
     setFlight(null);
     const total = line.segments.length;
     const h = say(() => { setVisible(total); setSpeaking(null); setPhase((p) => (p === 'placing' ? 'ready' : p)); }, true);
-    return () => { h.cancel(); speech.current = null; setVoice(false); };
+    // Replique suivante ou ecran quitte (options, camp) : la voix en cours se tait, relecture comprise.
+    return () => { h.cancel(); speech.current?.cancel(); speech.current = null; setVoice(false); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enc.index]);
 
@@ -243,11 +246,13 @@ export function BattleScreen({ state, update, coach, corner }: Props) {
   const getDropTargets = (): DropTarget[] =>
     [...(dialogueRef.current?.querySelectorAll<HTMLElement>('.dline.current [data-slot]') ?? [])].map((el) => ({ slot: Number(el.dataset.slot), el }));
 
-  // Clavier : R pour repeter, Entree pour continuer (les cartes se jouent uniquement par glisser-deposer).
+  // Clavier : R pour repeter, Entree pour continuer, Echap pour les options du run (les cartes se jouent uniquement par
+  // glisser-deposer).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'r' || e.key === 'R') replay();
       else if (e.key === 'Enter' || e.key === ' ') { if (complete) { e.preventDefault(); next(); } }
+      else if (e.key === 'Escape' && onOptions) { e.preventDefault(); onOptions(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -358,9 +363,17 @@ export function BattleScreen({ state, update, coach, corner }: Props) {
 
           {/* 3. Ta main en eventail (en Native : la case d'ecriture), entre tes vies et ta pioche. */}
           <section className={`deck-zone ${mat ? 'has-mat' : ''}`}>
-            <div className={`player-hud panel ${hurt ? 'hurt' : ''} ${line.speaker === 'player' ? 'on' : ''}`}>
-              <span className="you">{t('you')}</span>
-              <HpBar hp={run.hp} max={run.maxHp} />
+            {/* Tes vies, et dessous les options du run (reglages, menu principal, abandon). */}
+            <div className="player-col">
+              <div className={`player-hud panel ${hurt ? 'hurt' : ''} ${line.speaker === 'player' ? 'on' : ''}`}>
+                <span className="you">{t('you')}</span>
+                <HpBar hp={run.hp} max={run.maxHp} />
+              </div>
+              {onOptions && (
+                <button type="button" className="btn options-btn" aria-keyshortcuts="Escape" onClick={onOptions}>
+                  <Icon name="gear" size={18} />{t('options')}
+                </button>
+              )}
             </div>
             {/* Tapis du plateau, derriere la main, avec le sceau du lieu. */}
             {mat && (

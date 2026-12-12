@@ -18,7 +18,7 @@
 :root[data-theme="dark"] .battle[data-board] { --panel-bg: var(--board-panel); --panel-inner: color-mix(in oklab, var(--board-panel), #ffffff 20%); }
 
 /* Tapis de jeu : derriere la main, dans la colonne du milieu de la zone du bas. */
-.deck-zone.has-mat > .player-hud { grid-column: 1; grid-row: 1; }
+.deck-zone.has-mat > .player-col { grid-column: 1; grid-row: 1; }
 .deck-zone.has-mat > .board-mat { grid-column: 2; grid-row: 1; align-self: stretch; justify-self: center; width: min(100%, calc(980 * var(--u))); }
 .deck-zone.has-mat > .hand { grid-column: 2; grid-row: 1; position: relative; z-index: 1; }
 .deck-zone.has-mat > .draw-pile { grid-column: 3; grid-row: 1; }

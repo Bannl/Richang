@@ -13,6 +13,8 @@ win:
     - portable
   icon: build/icon.ico
 nsis:
+  # Installeur : Richang_v<version>_Setup.exe (le portable garde le nom par defaut : Richang <version>.exe).
+  artifactName: "${productName}_v${version}_Setup.${ext}"
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true

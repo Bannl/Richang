@@ -27,7 +27,7 @@ Deux autres modes sont dans le menu :
 npm install            # dépendances
 npm run dev            # serveur web de dev (http://localhost:5173)
 npm run electron:dev   # Windows : Vite + Electron avec rechargement à chaud
-npm run electron:build # Windows : installeur NSIS + portable dans release/
+npm run electron:build # Windows : installeur NSIS (Richang_v<version>_Setup.exe) + portable dans release/
 npm run android:apk    # Android : build web + sync + APK de debug (android/app/build/outputs/apk/debug/)
 npm run android:open   # ouvre le projet dans Android Studio
 npm run ios:sync       # iOS : build web + synchronisation du projet Xcode (ios/App) ; compilation sur un Mac, voir « iOS »
@@ -112,7 +112,7 @@ scripts/        pipeline de données, lanceurs Electron/Android, paquet et build
 
 L'app tourne en **paysage** (les deux sens) dès le lancement, en plein écran immersif (barres d'état et de navigation masquées, un glissement depuis le bord les fait réapparaître un instant), avec une mise en page téléphone : bandeau compact en haut du combat, conversation en volet, carte du run horizontale.
 
-Construire et installer : `npx vite build && npx cap sync android && node scripts/android-build.mjs assembleDebug` produit `android/app/build/outputs/apk/debug/app-debug.apk` (copié dans `release/Richang-0.1.0-android.apk`). Copier l'APK sur le téléphone (câble, Drive, mail) et l'ouvrir ; Android demande d'autoriser l'installation d'applications inconnues pour l'app qui ouvre le fichier. Téléphone branché en USB avec le débogage activé : `adb install -r release/Richang-0.1.0-android.apk`.
+Construire et installer : `npx vite build && npx cap sync android && node scripts/android-build.mjs assembleDebug` produit `android/app/build/outputs/apk/debug/app-debug.apk` (copié dans `release/Richang-0.1.1-android.apk`). Copier l'APK sur le téléphone (câble, Drive, mail) et l'ouvrir ; Android demande d'autoriser l'installation d'applications inconnues pour l'app qui ouvre le fichier. Téléphone branché en USB avec le débogage activé : `adb install -r release/Richang-0.1.1-android.apk`.
 
 ## iOS
 

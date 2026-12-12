@@ -27,6 +27,8 @@ const DIFFICULTIES: Difficulty[] = ['newcomer', 'seasoned', 'resident', 'native'
 export function HomeScreen({ state, onLearn, onStartRun, onContinueRun, onDeck, onPractice, onSituations, onChallenge, onSettings, onVoice }: Props) {
   const t = useT();
   const [choosing, setChoosing] = useState(false);
+  // Difficulte choisie (au depart, celle du dernier run) : la choisir ne lance rien, « Commencer » lance le run.
+  const [difficulty, setDifficulty] = useState<Difficulty>(state.settings.difficulty);
   const deck = state.unlocked.length;
   const next = nextUnlockables(state, 1)[0];
   const missing = Math.max(0, MIN_DECK_FOR_RUN - deck);
@@ -66,12 +68,15 @@ export function HomeScreen({ state, onLearn, onStartRun, onContinueRun, onDeck, 
             </div>
             <SectionTitle zh="難度">{t('chooseDifficulty')}</SectionTitle>
             {DIFFICULTIES.map((d) => (
-              <button type="button" key={d} className={`btn ${d === state.settings.difficulty ? 'primary' : ''}`} onClick={() => onStartRun(d)}>
+              <button type="button" key={d} className={`btn diff ${d === difficulty ? 'selected' : ''}`} aria-pressed={d === difficulty} onClick={() => setDifficulty(d)}>
                 <span>{t(DIFF_KEY[d])}</span>
                 <span className="sub">{t(DIFF_HINT[d])}</span>
               </button>
             ))}
-            <button type="button" className="btn ghost" onClick={() => setChoosing(false)}>{t('back')}</button>
+            <div className="start-row">
+              <button type="button" className="btn ghost" onClick={() => setChoosing(false)}>{t('back')}</button>
+              <button type="button" className="btn primary" onClick={() => onStartRun(difficulty)}>{t('startGo')}</button>
+            </div>
           </div>
         )}
 

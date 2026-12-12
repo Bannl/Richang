@@ -21,7 +21,8 @@ import { configureVoices } from './platform/tts';
 import { PhoneticContext } from './ui/Phonetic';
 import { WordsScreen } from './screens/Words';
 
-type Screen = 'home' | 'learn' | 'run' | 'deck' | 'practice' | 'situations' | 'challenge' | 'settings';
+/** 'options' : les reglages ouverts depuis le combat d'un run (retour a la partie, menu principal, abandon). */
+type Screen = 'home' | 'learn' | 'run' | 'deck' | 'practice' | 'situations' | 'challenge' | 'settings' | 'options';
 
 export default function App() {
   const [state, setState] = useState<AppState | null>(null);
@@ -37,6 +38,7 @@ export default function App() {
 
   const update = useCallback((fn: (s: AppState) => AppState) => setState((s) => (s ? fn(s) : s)), []);
   const goHome = useCallback(() => setScreen('home'), []);
+  const openRunOptions = useCallback(() => setScreen('options'), []);
 
   // Sauvegarde differee a chaque changement, et immediate quand l'app passe en arriere-plan.
   useEffect(() => {
@@ -78,7 +80,8 @@ export default function App() {
         if (s.tutorialDone) { update(endTutorial); setScreen('home'); } else CapApp.exitApp();
         return;
       }
-      if (screen === 'home') CapApp.exitApp(); else setScreen('home');
+      // Options du run : retour a la partie.
+      if (screen === 'home') CapApp.exitApp(); else if (screen === 'options' && s?.run) setScreen('run'); else setScreen('home');
     });
     return () => { sub.then((h) => h.remove()); };
   }, [screen]);
@@ -92,7 +95,7 @@ export default function App() {
   } else if (screen === 'run' && state.run) {
     const props = { state, update, onExit: goHome };
     switch (state.run.phase) {
-      case 'battle': content = state.run.encounter ? <BattleScreen state={state} update={update} /> : <MapScreen {...props} />; break;
+      case 'battle': content = state.run.encounter ? <BattleScreen state={state} update={update} onOptions={openRunOptions} /> : <MapScreen {...props} />; break;
       case 'reward': content = state.run.reward ? <RewardScreen {...props} /> : <MapScreen {...props} />; break;
       case 'rest': content = <RestScreen {...props} />; break;
       case 'dayEnd':
@@ -119,8 +122,10 @@ export default function App() {
     content = <WordsScreen state={state} onBack={goHome} deckOnly />;
   } else if (screen === 'practice') {
     content = <PracticeScreen state={state} update={update} onBack={goHome} />;
-  } else if (screen === 'settings') {
-    content = <SettingsScreen state={state} update={update} onBack={goHome} toast={setToast} />;
+  } else if (screen === 'settings' || screen === 'options') {
+    // Ouverts depuis un run, les reglages ramenent a la partie et proposent menu principal et abandon.
+    const fromRun = screen === 'options' && !!state.run;
+    content = <SettingsScreen state={state} update={update} onBack={fromRun ? () => setScreen('run') : goHome} toast={setToast} onMainMenu={fromRun ? goHome : undefined} />;
   } else {
     content = (
       <HomeScreen

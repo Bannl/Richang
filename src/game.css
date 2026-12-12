@@ -109,7 +109,23 @@
 
 /* --- Difficulte, recompenses --- */
 .difficulty-list { display: grid; gap: calc(10 * var(--u)); }
-.difficulty-list .btn { height: auto; padding: calc(12 * var(--u)) calc(16 * var(--u)); flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.difficulty-list .btn.diff { height: auto; padding: calc(12 * var(--u)) calc(52 * var(--u)) calc(12 * var(--u)) calc(16 * var(--u)); flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+/* Choisir une difficulte ne lance pas le run : chacune a son logement rond (comme la glissiere des interrupteurs), la
+   choisie y porte la piece d'or et un cadre dore ; « Commencer » lance le run. */
+.difficulty-list .btn.diff::before {
+  content: ''; position: absolute; right: calc(16 * var(--u)); top: 50%; width: calc(22 * var(--u)); height: calc(22 * var(--u)); margin-top: calc(-11 * var(--u));
+  box-sizing: border-box; border-radius: 50%; border: calc(1.6 * var(--u)) solid var(--edge);
+  background: color-mix(in oklab, var(--b-ink) 12%, transparent); box-shadow: inset 0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, .28);
+}
+.difficulty-list .btn.diff.selected {
+  --b-line: var(--gold);
+  box-shadow: 0 0 0 calc(3 * var(--u)) var(--gold), 0 calc(4 * var(--u)) 0 calc(2 * var(--u)) var(--b-drop), 0 calc(9 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, .16);
+}
+.difficulty-list .btn.diff.selected::before {
+  border-color: #6e4c12; box-shadow: 0 calc(1.5 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, .35);
+  background: radial-gradient(circle, rgba(120, 82, 18, .55) 0 calc(2.5 * var(--u)), transparent calc(3.1 * var(--u))), radial-gradient(circle at 35% 30%, #fff3cc, #e9c062 60%, #b4852b);
+}
+.start-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: calc(10 * var(--u)); margin-top: calc(4 * var(--u)); }
 .reward-grid { display: flex; gap: calc(28 * var(--u)); justify-content: center; flex-wrap: wrap; padding: calc(28 * var(--u)) 0; }
 .reward-grid .gcard { width: calc(210 * var(--u)); height: calc(286 * var(--u)); }
 .reward-grid .gcard:hover { transform: translateY(calc(-10 * var(--u))) rotate(-1.5deg) scale(1.03); }
@@ -218,7 +234,9 @@
   padding: calc(3 * var(--u)) calc(12 * var(--u)); border-radius: calc(9 * var(--u)); border: calc(2.5 * var(--u)) solid var(--panel-edge);
   background: var(--say); color: #fff; font-weight: 900; font-size: calc(14 * var(--u)); box-shadow: 0 calc(3 * var(--u)) 0 var(--drop);
 }
-.say-actions { position: absolute; top: calc(-20 * var(--u)); right: calc(12 * var(--u)); z-index: 2; display: flex; align-items: center; gap: calc(8 * var(--u)); }
+/* Au-dessus des cartes de la replique, meme de celle qui se souleve pendant qu'elle est prononcee (z-index 2, plus loin
+   dans la page) : les boutons restent visibles et cliquables. */
+.say-actions { position: absolute; top: calc(-20 * var(--u)); right: calc(12 * var(--u)); z-index: 3; display: flex; align-items: center; gap: calc(8 * var(--u)); }
 .chatlog { scrollbar-width: thin; scrollbar-color: var(--panel-inner) transparent; }
 .replay-btn {
   display: inline-flex; align-items: center; gap: calc(4 * var(--u)); height: calc(32 * var(--u)); padding: 0 calc(10 * var(--u)); border-radius: calc(9 * var(--u));
@@ -226,11 +244,24 @@
   box-shadow: 0 calc(3 * var(--u)) 0 var(--panel-edge); transition: transform .06s, box-shadow .06s;
 }
 .replay-btn:active:not(:disabled) { transform: translateY(calc(2 * var(--u))); box-shadow: 0 calc(1 * var(--u)) 0 var(--panel-edge); }
-.replay-btn:disabled { opacity: .5; cursor: default; }
+/* Inactif : la teinte d'une demi-transparence sur le panneau, mais opaque (une carte qui passe dessous ne se voit pas au travers). */
+.replay-btn:disabled {
+  cursor: default; background: color-mix(in oklab, var(--gold) 50%, var(--panel-bg)); color: color-mix(in oklab, var(--ink) 50%, var(--panel-bg));
+  border-color: color-mix(in oklab, var(--panel-edge) 50%, var(--panel-bg)); box-shadow: 0 calc(3 * var(--u)) 0 color-mix(in oklab, var(--panel-edge) 50%, var(--panel-bg));
+}
 .replay-btn .replays.none { color: #b3261e; }
+.replay-btn:disabled .replays.none { color: color-mix(in oklab, #b3261e 50%, var(--panel-bg)); }
 
 /* --- 3. Main : vies a gauche, cartes en eventail, pioche a droite (Native : la case d'ecriture au centre). --- */
 .deck-zone { grid-area: deck; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(14 * var(--u)); min-height: 0; min-width: 0; }
+/* Colonne du joueur : ses vies, et dessous le bouton des options du run, a la meme largeur. */
+.player-col { display: flex; flex-direction: column; align-items: stretch; gap: calc(12 * var(--u)); min-width: 0; }
+.player-col .options-btn {
+  height: max(calc(42 * var(--u)), 34px); padding: 0 calc(14 * var(--u)); border-radius: calc(10 * var(--u)); gap: calc(7 * var(--u));
+  font-size: max(calc(15 * var(--u)), 12px); box-shadow: 0 calc(4 * var(--u)) 0 var(--b-drop), 0 calc(8 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, .2);
+}
+.player-col .options-btn::after { border-radius: calc(7 * var(--u)); }
+.player-col .options-btn svg { flex: none; width: max(calc(19 * var(--u)), 15px); height: max(calc(19 * var(--u)), 15px); stroke-width: 2.1; }
 .player-hud { display: flex; flex-direction: column; align-items: flex-start; gap: calc(6 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u)); transition: box-shadow .3s; }
 .player-hud.on { box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--panel-bg), inset 0 0 0 calc(5 * var(--u)) var(--panel-inner), 0 0 0 calc(3 * var(--u)) var(--say-player), 0 calc(6 * var(--u)) 0 var(--drop); }
 .player-hud .you { font-weight: 900; font-size: calc(15 * var(--u)); letter-spacing: .04em; text-transform: uppercase; color: var(--say-player); }
@@ -256,7 +287,11 @@
 .tb-next:hover, .tb-give:hover:not(:disabled) { filter: brightness(1.06); }
 .tb-give { background: var(--panel-bg); color: var(--panel-fg); text-shadow: none; box-shadow: 0 calc(4 * var(--u)) 0 var(--panel-edge); }
 .tb-give::after { border-color: var(--panel-inner); }
-.tb-give:disabled { opacity: .5; cursor: default; }
+.tb-give:disabled {
+  cursor: default; color: color-mix(in oklab, var(--panel-fg) 45%, var(--panel-bg)); border-color: color-mix(in oklab, var(--panel-edge) 50%, var(--panel-bg));
+  box-shadow: 0 calc(4 * var(--u)) 0 color-mix(in oklab, var(--panel-edge) 50%, var(--panel-bg));
+}
+.tb-give:disabled::after { border-color: color-mix(in oklab, var(--panel-inner) 50%, var(--panel-bg)); }
 .tb-next:active { transform: translateY(calc(2 * var(--u))); box-shadow: 0 calc(1 * var(--u)) 0 var(--lacquer-drop); }
 .tb-give:active:not(:disabled) { transform: translateY(calc(2 * var(--u))); box-shadow: 0 calc(1 * var(--u)) 0 var(--panel-edge); }
 .tb-next .arrow { display: inline-block; font-size: .7em; animation: arrow-bob .7s ease-in-out infinite; }

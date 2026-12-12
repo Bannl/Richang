@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { SKILLS, type AppState, type Settings } from '../core/types';
 import { emptyState } from '../core/types';
+import { endRun } from '../game/run';
 import { startTutorial } from '../game/tutorial';
-import { LANGS, SKILL_KEYS, useT } from '../i18n';
+import { DIFF_KEY, LANGS, SKILL_KEYS, useT } from '../i18n';
 import { exportState, importState, platformName } from '../platform/storage';
 import { listChineseVoices, openTtsInstall, speak, ttsDescription, type TtsInfo, type VoiceOption } from '../platform/tts';
 import { PHOTO_CREDITS } from '../ui/backgrounds';
@@ -18,11 +19,25 @@ interface Props {
   update: (fn: (s: AppState) => AppState) => void;
   onBack: () => void;
   toast: (msg: string) => void;
+  /**
+   * Reglages ouverts pendant un run (options du combat) : en tete, reprendre le run (onBack), revenir au menu principal
+   * (le run reste sauvegarde, on le reprend depuis le camp) ou l'abandonner.
+   */
+  onMainMenu?: () => void;
 }
 
-export function SettingsScreen({ state, update, onBack, toast }: Props) {
+export function SettingsScreen({ state, update, onBack, toast, onMainMenu }: Props) {
   const t = useT();
   const s = state.settings;
+  const run = onMainMenu ? state.run : null;
+  const abandon = () => { if (onMainMenu && confirm(t('confirmAbandon'))) { update(endRun); onMainMenu(); } };
+  // Pendant un run, Echap ramene a la partie, comme il en a ouvert les options.
+  useEffect(() => {
+    if (!run) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); onBack(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [run, onBack]);
   const [voice, setVoice] = useState<TtsInfo>({});
   useEffect(() => {
     ttsDescription().then(setVoice);
@@ -48,6 +63,16 @@ export function SettingsScreen({ state, update, onBack, toast }: Props) {
     <div className="app settings">
       <TopBar left={<button type="button" className="icon-btn" onClick={onBack} aria-label={t('back')}><Icon name="back" /></button>} title={t('settings')} zh="設定" />
       <div className="settings-body">
+
+      {run && (
+        <div className="run-menu">
+          <SectionTitle zh="本局">{t('currentRun')}</SectionTitle>
+          <p className="run-status">{t('dayN', { n: run.day })} · {t(DIFF_KEY[run.difficulty])} · {t('hp')} {run.hp}/{run.maxHp}</p>
+          <button type="button" className="btn primary" onClick={onBack}>{t('continueRun')}</button>
+          <button type="button" className="btn" onClick={onMainMenu}>{t('mainMenu')}</button>
+          <button type="button" className="btn" onClick={abandon}>{t('abandonRun')}</button>
+        </div>
+      )}
 
       <SectionTitle zh="學習">{t('learning')}</SectionTitle>
       <div className="field">
